@@ -1,0 +1,201 @@
+n,game,slug,bundle_id,price_usd,band,orientation,genre
+1,Neon Brick Breaker,neonbrickbreaker,com.msp.neonbrickbreaker,3.79,core $3.69-$4.99,Portrait,Arcade
+2,Cloud Hop Adventure,cloudhopadventure,com.msp.cloudhopadventure,3.99,core $3.69-$4.99,Portrait,Platformer
+3,Melon Slice Master,melonslicemaster,com.msp.melonslicemaster,5.99,mid $5.49-$7.99,Portrait,Arcade
+4,Crystal Guard TD,crystalguardtd,com.msp.crystalguardtd,9.99,premium $8.49-$9.99,Landscape,Tower Defense
+5,Jewel Quest Match 3,jewelquestmatch3,com.msp.jewelquestmatch3,4.49,core $3.69-$4.99,Portrait,Match Puzzle
+6,Turbo Lane Racer,turbolaneracer,com.msp.turbolaneracer,6.99,mid $5.49-$7.99,Portrait,Racing
+7,Serpent Garden,serpentgarden,com.msp.serpentgarden,3.69,core $3.69-$4.99,Portrait,Arcade
+8,Memory Pairs Animals,memorypairsanimals,com.msp.memorypairsanimals,9.99,premium $8.49-$9.99,Portrait,Board and Card
+9,Stack Tower Balance,stacktowerbalance,com.msp.stacktowerbalance,14.99,flagship $10.99-$14.99,Portrait,Physics Timing
+10,Space Defender Blaster,spacedefenderblaster,com.msp.spacedefenderblaster,8.99,premium $8.49-$9.99,Portrait,Shooter
+11,Bubble Pop Reef,bubblepopreef,com.msp.bubblepopreef,3.69,core $3.69-$4.99,Portrait,Puzzle Shooter
+12,Gravity Flip Runner,gravityfliprunner,com.msp.gravityfliprunner,5.99,mid $5.49-$7.99,Landscape,Runner
+13,Mini Golf Greens,minigolfgreens,com.msp.minigolfgreens,4.29,core $3.69-$4.99,Landscape,Sports
+14,Word Garden Search,wordgardensearch,com.msp.wordgardensearch,4.69,core $3.69-$4.99,Portrait,Word
+15,Sudoku Zen Garden,sudokuzengarden,com.msp.sudokuzengarden,4.29,core $3.69-$4.99,Portrait,Brain Puzzle
+16,Block Drop Mania,blockdropmania,com.msp.blockdropmania,5.99,mid $5.49-$7.99,Portrait,Puzzle
+17,Color Sort Bottles,colorsortbottles,com.msp.colorsortbottles,4.79,core $3.69-$4.99,Portrait,Puzzle
+18,Pipe Flow Connect,pipeflowconnect,com.msp.pipeflowconnect,4.99,core $3.69-$4.99,Portrait,Puzzle
+19,Maze Escape Labyrinth,mazeescapelabyrinth,com.msp.mazeescapelabyrinth,9.49,premium $8.49-$9.99,Portrait,Puzzle
+20,Balloon Archery Range,balloonarcheryrange,com.msp.balloonarcheryrange,4.99,core $3.69-$4.99,Landscape,Sports Arcade
+21,Pirate Cannon Cove,piratecannoncove,com.msp.piratecannoncove,8.49,premium $8.49-$9.99,Landscape,Physics
+22,Robot Factory Sorter,robotfactorysorter,com.msp.robotfactorysorter,4.69,core $3.69-$4.99,Portrait,Simulation
+23,Farm Harvest Seasons,farmharvestseasons,com.msp.farmharvestseasons,4.69,core $3.69-$4.99,Portrait,Simulation
+24,City Traffic Control,citytrafficcontrol,com.msp.citytrafficcontrol,11.99,flagship $10.99-$14.99,Landscape,Simulation
+25,Dungeon Dice Quest,dungeondicequest,com.msp.dungeondicequest,3.79,core $3.69-$4.99,Portrait,Board RPG
+26,Chess Puzzles Mate,chesspuzzlesmate,com.msp.chesspuzzlesmate,3.79,core $3.69-$4.99,Portrait,Board
+27,Solitaire Classic Cards,solitaireclassiccards,com.msp.solitaireclassiccards,6.49,mid $5.49-$7.99,Landscape,Card
+28,Blackjack Trainer 21,blackjacktrainer21,com.msp.blackjacktrainer21,4.29,core $3.69-$4.99,Landscape,Card
+29,Bingo Night Hall,bingonighthall,com.msp.bingonighthall,9.49,premium $8.49-$9.99,Portrait,Board
+30,Trivia Quiz Master,triviaquizmaster,com.msp.triviaquizmaster,3.69,core $3.69-$4.99,Portrait,Quiz
+31,Math Sprint Challenge,mathsprintchallenge,com.msp.mathsprintchallenge,7.49,mid $5.49-$7.99,Portrait,Brain
+32,Logic Minefield,logicminefield,com.msp.logicminefield,4.49,core $3.69-$4.99,Portrait,Puzzle
+33,Hexa Block Puzzle,hexablockpuzzle,com.msp.hexablockpuzzle,5.99,mid $5.49-$7.99,Portrait,Puzzle
+34,Water Physics Sandbox,waterphysicssandbox,com.msp.waterphysicssandbox,4.69,core $3.69-$4.99,Landscape,Physics
+35,Bridge Builder Lite,bridgebuilderlite,com.msp.bridgebuilderlite,9.99,premium $8.49-$9.99,Landscape,Physics Building
+36,Catapult Castle Siege,catapultcastlesiege,com.msp.catapultcastlesiege,4.79,core $3.69-$4.99,Landscape,Physics
+37,Fishing Lake Catch,fishinglakecatch,com.msp.fishinglakecatch,3.99,core $3.69-$4.99,Portrait,Arcade Simulation
+38,Cooking Burger Rush,cookingburgerrush,com.msp.cookingburgerrush,4.29,core $3.69-$4.99,Portrait,Simulation
+39,Pizza Oven Chef,pizzaovenchef,com.msp.pizzaovenchef,3.79,core $3.69-$4.99,Portrait,Simulation
+40,Ice Cream Scoop Shop,icecreamscoopshop,com.msp.icecreamscoopshop,4.29,core $3.69-$4.99,Portrait,Simulation
+41,Pet Salon Groomer,petsalongroomer,com.msp.petsalongroomer,6.99,mid $5.49-$7.99,Portrait,Simulation
+42,Airport Landing Control,airportlandingcontrol,com.msp.airportlandingcontrol,3.99,core $3.69-$4.99,Landscape,Simulation
+43,Train Track Switcher,traintrackswitcher,com.msp.traintrackswitcher,5.99,mid $5.49-$7.99,Landscape,Simulation Puzzle
+44,Firefighter Rescue Hose,firefighterrescuehose,com.msp.firefighterrescuehose,4.49,core $3.69-$4.99,Landscape,Arcade
+45,Doctor Clinic Rush,doctorclinicrush,com.msp.doctorclinicrush,4.29,core $3.69-$4.99,Portrait,Simulation
+46,Hair Salon Makeover,hairsalonmakeover,com.msp.hairsalonmakeover,7.49,mid $5.49-$7.99,Portrait,Creative Simulation
+47,Fashion Dress Studio,fashiondressstudio,com.msp.fashiondressstudio,7.49,mid $5.49-$7.99,Portrait,Creative
+48,Home Decor Designer,homedecordesigner,com.msp.homedecordesigner,4.79,core $3.69-$4.99,Landscape,Creative Simulation
+49,Garden Grow Planner,gardengrowplanner,com.msp.gardengrowplanner,8.49,premium $8.49-$9.99,Portrait,Simulation
+50,Aquarium Reef Keeper,aquariumreefkeeper,com.msp.aquariumreefkeeper,3.99,core $3.69-$4.99,Landscape,Simulation
+51,Desert Dune Racer,desertduneracer,com.msp.desertduneracer,4.69,core $3.69-$4.99,Landscape,Racing
+52,Neon Drift Circuit,neondriftcircuit,com.msp.neondriftcircuit,7.99,mid $5.49-$7.99,Landscape,Racing
+53,Moto Stunt Hills,motostunthills,com.msp.motostunthills,4.49,core $3.69-$4.99,Landscape,Racing Physics
+54,Boat River Rapids,boatriverrapids,com.msp.boatriverrapids,4.99,core $3.69-$4.99,Portrait,Racing
+55,Ski Slope Slalom,skislopeslalom,com.msp.skislopeslalom,4.79,core $3.69-$4.99,Portrait,Sports Racing
+56,Snowboard Halfpipe Tricks,snowboardhalfpipetricks,com.msp.snowboardhalfpipetricks,3.79,core $3.69-$4.99,Landscape,Sports
+57,Skate Park Trick Run,skateparktrickrun,com.msp.skateparktrickrun,7.99,mid $5.49-$7.99,Landscape,Sports
+58,BMX Dirt Jump,bmxdirtjump,com.msp.bmxdirtjump,5.49,mid $5.49-$7.99,Landscape,Sports
+59,Monster Truck Crush,monstertruckcrush,com.msp.monstertruckcrush,5.49,mid $5.49-$7.99,Landscape,Racing
+60,Formula Pit Crew,formulapitcrew,com.msp.formulapitcrew,8.99,premium $8.49-$9.99,Landscape,Racing Simulation
+61,Kart Balloon Battle,kartballoonbattle,com.msp.kartballoonbattle,4.69,core $3.69-$4.99,Landscape,Racing
+62,Highway Truck Parking,highwaytruckparking,com.msp.highwaytruckparking,7.49,mid $5.49-$7.99,Landscape,Driving Simulation
+63,Taxi City Pickup,taxicitypickup,com.msp.taxicitypickup,4.49,core $3.69-$4.99,Landscape,Driving
+64,Ambulance Rush Rescue,ambulancerushrescue,com.msp.ambulancerushrescue,4.99,core $3.69-$4.99,Portrait,Driving
+65,Police Chase Patrol,policechasepatrol,com.msp.policechasepatrol,4.49,core $3.69-$4.99,Portrait,Driving
+66,Helicopter Rescue Mission,helicopterrescuemission,com.msp.helicopterrescuemission,8.99,premium $8.49-$9.99,Landscape,Arcade Simulation
+67,Airplane Sky Landing,airplaneskylanding,com.msp.airplaneskylanding,3.99,core $3.69-$4.99,Landscape,Simulation
+68,Submarine Deep Dive,submarinedeepdive,com.msp.submarinedeepdive,4.79,core $3.69-$4.99,Landscape,Arcade
+69,Rocket Launch Orbit,rocketlaunchorbit,com.msp.rocketlaunchorbit,3.99,core $3.69-$4.99,Portrait,Physics Simulation
+70,Planet Defender Orbit,planetdefenderorbit,com.msp.planetdefenderorbit,9.49,premium $8.49-$9.99,Portrait,Shooter
+71,Castle Wall Defense,castlewalldefense,com.msp.castlewalldefense,9.99,premium $8.49-$9.99,Landscape,Tower Defense
+72,Robot Factory Defense,robotfactorydefense,com.msp.robotfactorydefense,3.79,core $3.69-$4.99,Landscape,Tower Defense
+73,Ice Kingdom Defense,icekingdomdefense,com.msp.icekingdomdefense,3.99,core $3.69-$4.99,Portrait,Tower Defense
+74,Volcano Island Defense,volcanoislanddefense,com.msp.volcanoislanddefense,3.79,core $3.69-$4.99,Landscape,Tower Defense
+75,Ant Colony Defense,antcolonydefense,com.msp.antcolonydefense,5.99,mid $5.49-$7.99,Portrait,Tower Defense Strategy
+76,Bee Hive Protector,beehiveprotector,com.msp.beehiveprotector,4.49,core $3.69-$4.99,Portrait,Tower Defense
+77,Lighthouse Storm Guard,lighthousestormguard,com.msp.lighthousestormguard,4.29,core $3.69-$4.99,Portrait,Arcade Defense
+78,Knight Arena Duel,knightarenaduel,com.msp.knightarenaduel,4.99,core $3.69-$4.99,Landscape,Action
+79,Ninja Shadow Leap,ninjashadowleap,com.msp.ninjashadowleap,4.99,core $3.69-$4.99,Landscape,Platformer
+80,Samurai Blade Trials,samuraibladetrials,com.msp.samuraibladetrials,4.79,core $3.69-$4.99,Portrait,Action
+81,Viking Ship Raider,vikingshipraider,com.msp.vikingshipraider,4.99,core $3.69-$4.99,Landscape,Action Arcade
+82,Cowboy Quick Draw,cowboyquickdraw,com.msp.cowboyquickdraw,6.99,mid $5.49-$7.99,Portrait,Arcade
+83,Wild West Train Escape,wildwesttrainescape,com.msp.wildwesttrainescape,5.49,mid $5.49-$7.99,Landscape,Runner
+84,Jungle Temple Runner,jungletemplerunner,com.msp.jungletemplerunner,3.99,core $3.69-$4.99,Portrait,Runner
+85,Volcano Escape Climb,volcanoescapeclimb,com.msp.volcanoescapeclimb,4.79,core $3.69-$4.99,Portrait,Runner
+86,Ice Cave Slider,icecaveslider,com.msp.icecaveslider,3.79,core $3.69-$4.99,Portrait,Puzzle Platformer
+87,Penguin Fish Feast,penguinfishfeast,com.msp.penguinfishfeast,3.79,core $3.69-$4.99,Portrait,Arcade
+88,Owl Night Flight,owlnightflight,com.msp.owlnightflight,4.99,core $3.69-$4.99,Landscape,Arcade
+89,Dragon Egg Collector,dragoneggcollector,com.msp.dragoneggcollector,3.79,core $3.69-$4.99,Landscape,Platformer
+90,Wizard Potion Mixer,wizardpotionmixer,com.msp.wizardpotionmixer,3.79,core $3.69-$4.99,Portrait,Puzzle
+91,Alchemist Lab Merge,alchemistlabmerge,com.msp.alchemistlabmerge,4.29,core $3.69-$4.99,Portrait,Merge Puzzle
+92,Merge Town Builder,mergetownbuilder,com.msp.mergetownbuilder,11.99,flagship $10.99-$14.99,Portrait,Merge Simulation
+93,Merge Fruit Garden,mergefruitgarden,com.msp.mergefruitgarden,3.79,core $3.69-$4.99,Portrait,Merge Physics
+94,Idle Bakery Tycoon,idlebakerytycoon,com.msp.idlebakerytycoon,8.49,premium $8.49-$9.99,Portrait,Simulation
+95,Coffee Shop Manager,coffeeshopmanager,com.msp.coffeeshopmanager,4.49,core $3.69-$4.99,Portrait,Simulation
+96,Hotel Room Service,hotelroomservice,com.msp.hotelroomservice,4.29,core $3.69-$4.99,Portrait,Simulation
+97,Supermarket Shelf Stacker,supermarketshelfstacker,com.msp.supermarketshelfstacker,4.79,core $3.69-$4.99,Portrait,Simulation Puzzle
+98,Post Office Parcel Sort,postofficeparcelsort,com.msp.postofficeparcelsort,4.79,core $3.69-$4.99,Portrait,Simulation
+99,Recycling Plant Sorter,recyclingplantsorter,com.msp.recyclingplantsorter,4.99,core $3.69-$4.99,Portrait,Educational Simulation
+100,Weather Lab Forecaster,weatherlabforecaster,com.msp.weatherlabforecaster,7.49,mid $5.49-$7.99,Portrait,Educational
+101,Number Merge Tiles,numbermergetiles,com.msp.numbermergetiles,4.49,core $3.69-$4.99,Portrait,Puzzle
+102,Domino Chain Builder,dominochainbuilder,com.msp.dominochainbuilder,7.99,mid $5.49-$7.99,Landscape,Physics
+103,Marble Maze Tilt,marblemazetilt,com.msp.marblemazetilt,4.49,core $3.69-$4.99,Portrait,Physics
+104,Pinball Neon Tables,pinballneontables,com.msp.pinballneontables,9.99,premium $8.49-$9.99,Portrait,Arcade
+105,Air Hockey Arena,airhockeyarena,com.msp.airhockeyarena,6.49,mid $5.49-$7.99,Portrait,Sports
+106,Table Tennis Smash,tabletennissmash,com.msp.tabletennissmash,6.49,mid $5.49-$7.99,Landscape,Sports
+107,Basketball Hoop Shots,basketballhoopshots,com.msp.basketballhoopshots,3.99,core $3.69-$4.99,Portrait,Sports
+108,Football Penalty Kick,footballpenaltykick,com.msp.footballpenaltykick,4.99,core $3.69-$4.99,Landscape,Sports
+109,Bowling Strike Alley,bowlingstrikealley,com.msp.bowlingstrikealley,5.99,mid $5.49-$7.99,Portrait,Sports
+110,Disc Golf Park,discgolfpark,com.msp.discgolfpark,3.69,core $3.69-$4.99,Landscape,Sports
+111,Tennis Rally Court,tennisrallycourt,com.msp.tennisrallycourt,4.99,core $3.69-$4.99,Portrait,Sports
+112,Badminton Shuttle Smash,badmintonshuttlesmash,com.msp.badmintonshuttlesmash,8.99,premium $8.49-$9.99,Landscape,Sports
+113,Boxing Ring Champion,boxingringchampion,com.msp.boxingringchampion,4.99,core $3.69-$4.99,Landscape,Sports Action
+114,Karate Board Breaker,karateboardbreaker,com.msp.karateboardbreaker,4.79,core $3.69-$4.99,Portrait,Arcade
+115,Weightlifting Hero,weightliftinghero,com.msp.weightliftinghero,3.99,core $3.69-$4.99,Portrait,Sports
+116,Marathon Runner Pace,marathonrunnerpace,com.msp.marathonrunnerpace,12.99,flagship $10.99-$14.99,Portrait,Sports
+117,Swimming Race Splash,swimmingracesplash,com.msp.swimmingracesplash,4.49,core $3.69-$4.99,Landscape,Sports
+118,Cycling Tour Sprint,cyclingtoursprint,com.msp.cyclingtoursprint,6.49,mid $5.49-$7.99,Landscape,Sports
+119,Archery Target Master,archerytargetmaster,com.msp.archerytargetmaster,4.69,core $3.69-$4.99,Portrait,Sports
+120,Darts Championship 501,dartschampionship501,com.msp.dartschampionship501,6.99,mid $5.49-$7.99,Portrait,Sports
+121,Crossword Daily Words,crossworddailywords,com.msp.crossworddailywords,9.49,premium $8.49-$9.99,Portrait,Word
+122,Anagram Letter Mix,anagramlettermix,com.msp.anagramlettermix,4.29,core $3.69-$4.99,Portrait,Word
+123,Hangman Word Guess,hangmanwordguess,com.msp.hangmanwordguess,3.69,core $3.69-$4.99,Portrait,Word
+124,Word Connect Trails,wordconnecttrails,com.msp.wordconnecttrails,6.99,mid $5.49-$7.99,Portrait,Word
+125,Spelling Bee Picture Words,spellingbeepicturewords,com.msp.spellingbeepicturewords,4.29,core $3.69-$4.99,Portrait,Educational
+126,Vocabulary Flashcards Quest,vocabularyflashcardsquest,com.msp.vocabularyflashcardsquest,5.99,mid $5.49-$7.99,Portrait,Educational
+127,Geography Map Quiz,geographymapquiz,com.msp.geographymapquiz,3.99,core $3.69-$4.99,Landscape,Quiz
+128,Flags of the World Quiz,flagsoftheworldquiz,com.msp.flagsoftheworldquiz,4.99,core $3.69-$4.99,Portrait,Quiz
+129,Science Lab Quiz,sciencelabquiz,com.msp.sciencelabquiz,4.49,core $3.69-$4.99,Portrait,Quiz
+130,History Timeline Sort,historytimelinesort,com.msp.historytimelinesort,14.99,flagship $10.99-$14.99,Landscape,Educational
+131,Math Tower Defense,mathtowerdefense,com.msp.mathtowerdefense,4.49,core $3.69-$4.99,Portrait,Educational Tower Defense
+132,Times Table Racer,timestableracer,com.msp.timestableracer,3.69,core $3.69-$4.99,Portrait,Educational Racing
+133,Fraction Pizza Math,fractionpizzamath,com.msp.fractionpizzamath,8.99,premium $8.49-$9.99,Portrait,Educational
+134,Geometry Shape Sorter,geometryshapesorter,com.msp.geometryshapesorter,4.69,core $3.69-$4.99,Portrait,Educational Puzzle
+135,Coding Robot Maze,codingrobotmaze,com.msp.codingrobotmaze,3.79,core $3.69-$4.99,Portrait,Educational
+136,Piano Tiles Rhythm,pianotilesrhythm,com.msp.pianotilesrhythm,9.49,premium $8.49-$9.99,Portrait,Music
+137,Drum Beat Studio,drumbeatstudio,com.msp.drumbeatstudio,4.99,core $3.69-$4.99,Landscape,Music Creative
+138,Guitar Chord Trainer,guitarchordtrainer,com.msp.guitarchordtrainer,4.79,core $3.69-$4.99,Portrait,Music
+139,DJ Mix Pad Party,djmixpadparty,com.msp.djmixpadparty,3.79,core $3.69-$4.99,Landscape,Music
+140,Karaoke Lyric Timing,karaokelyrictiming,com.msp.karaokelyrictiming,3.79,core $3.69-$4.99,Portrait,Music
+141,Hidden Objects Manor,hiddenobjectsmanor,com.msp.hiddenobjectsmanor,8.49,premium $8.49-$9.99,Landscape,Puzzle
+142,Spot the Difference Pictures,spotthedifferencepictures,com.msp.spotthedifferencepictures,4.49,core $3.69-$4.99,Landscape,Puzzle
+143,Jigsaw Puzzle Gallery,jigsawpuzzlegallery,com.msp.jigsawpuzzlegallery,5.99,mid $5.49-$7.99,Portrait,Puzzle
+144,Tangram Shape Puzzles,tangramshapepuzzles,com.msp.tangramshapepuzzles,3.79,core $3.69-$4.99,Portrait,Puzzle
+145,Nonogram Picture Logic,nonogrampicturelogic,com.msp.nonogrampicturelogic,9.99,premium $8.49-$9.99,Portrait,Puzzle
+146,Kakuro Number Cross,kakuronumbercross,com.msp.kakuronumbercross,4.79,core $3.69-$4.99,Portrait,Brain Puzzle
+147,Killer Sudoku Pro,killersudokupro,com.msp.killersudokupro,8.99,premium $8.49-$9.99,Portrait,Brain Puzzle
+148,Chess Endgame Trainer,chessendgametrainer,com.msp.chessendgametrainer,4.79,core $3.69-$4.99,Portrait,Board
+149,Checkers Board King,checkersboardking,com.msp.checkersboardking,3.99,core $3.69-$4.99,Portrait,Board
+150,Backgammon Dice Board,backgammondiceboard,com.msp.backgammondiceboard,4.69,core $3.69-$4.99,Landscape,Board
+151,Dominoes Block Game,dominoesblockgame,com.msp.dominoesblockgame,4.69,core $3.69-$4.99,Landscape,Board
+152,Mahjong Tile Match,mahjongtilematch,com.msp.mahjongtilematch,3.99,core $3.69-$4.99,Portrait,Board Puzzle
+153,Rummy Card Sets,rummycardsets,com.msp.rummycardsets,4.29,core $3.69-$4.99,Landscape,Card
+154,Hearts Card Trick,heartscardtrick,com.msp.heartscardtrick,4.79,core $3.69-$4.99,Portrait,Card
+155,Spades Partner Cards,spadespartnercards,com.msp.spadespartnercards,7.99,mid $5.49-$7.99,Landscape,Card
+156,Crazy Eights Cards,crazyeightscards,com.msp.crazyeightscards,9.49,premium $8.49-$9.99,Portrait,Card
+157,Color Card Clash,colorcardclash,com.msp.colorcardclash,8.99,premium $8.49-$9.99,Portrait,Card
+158,Memory Simon Lights,memorysimonlights,com.msp.memorysimonlights,7.99,mid $5.49-$7.99,Portrait,Brain Arcade
+159,Reaction Time Tester,reactiontimetester,com.msp.reactiontimetester,4.29,core $3.69-$4.99,Portrait,Arcade
+160,Aim Trainer Targets,aimtrainertargets,com.msp.aimtrainertargets,5.99,mid $5.49-$7.99,Landscape,Arcade
+161,Zombie Highway Defense,zombiehighwaydefense,com.msp.zombiehighwaydefense,9.99,premium $8.49-$9.99,Landscape,Shooter
+162,Alien Invasion Base,alieninvasionbase,com.msp.alieninvasionbase,3.69,core $3.69-$4.99,Landscape,Shooter
+163,Tank Battle Arena,tankbattlearena,com.msp.tankbattlearena,6.99,mid $5.49-$7.99,Landscape,Shooter Strategy
+164,Sniper Range Missions,sniperrangemissions,com.msp.sniperrangemissions,4.29,core $3.69-$4.99,Landscape,Shooter
+165,Robot Arena Blaster,robotarenablaster,com.msp.robotarenablaster,3.69,core $3.69-$4.99,Landscape,Shooter
+166,Wizard Spell Shooter,wizardspellshooter,com.msp.wizardspellshooter,4.99,core $3.69-$4.99,Portrait,Shooter
+167,Pirate Ship Cannons,pirateshipcannons,com.msp.pirateshipcannons,5.99,mid $5.49-$7.99,Landscape,Shooter
+168,Western Saloon Shootout,westernsaloonshootout,com.msp.westernsaloonshootout,3.79,core $3.69-$4.99,Landscape,Shooter
+169,Cyber Neon Shooter,cyberneonshooter,com.msp.cyberneonshooter,4.99,core $3.69-$4.99,Portrait,Shooter
+170,Helicopter Gunship Strike,helicoptergunshipstrike,com.msp.helicoptergunshipstrike,4.49,core $3.69-$4.99,Landscape,Shooter
+171,Dungeon Crawler Mini,dungeoncrawlermini,com.msp.dungeoncrawlermini,7.49,mid $5.49-$7.99,Portrait,RPG
+172,Knight Quest RPG Mini,knightquestrpgmini,com.msp.knightquestrpgmini,3.69,core $3.69-$4.99,Landscape,RPG
+173,Space Trader Odyssey,spacetraderodyssey,com.msp.spacetraderodyssey,3.99,core $3.69-$4.99,Landscape,Simulation RPG
+174,Farm Village RPG,farmvillagerpg,com.msp.farmvillagerpg,14.99,flagship $10.99-$14.99,Portrait,Simulation RPG
+175,Monster Pet Trainer,monsterpettrainer,com.msp.monsterpettrainer,9.49,premium $8.49-$9.99,Portrait,RPG
+176,Hero Tower Climb RPG,herotowerclimbrpg,com.msp.herotowerclimbrpg,5.99,mid $5.49-$7.99,Portrait,RPG
+177,Treasure Map Explorer,treasuremapexplorer,com.msp.treasuremapexplorer,4.99,core $3.69-$4.99,Landscape,Adventure
+178,Haunted House Escape,hauntedhouseescape,com.msp.hauntedhouseescape,4.99,core $3.69-$4.99,Portrait,Adventure Puzzle
+179,Detective Clue Case,detectivecluecase,com.msp.detectivecluecase,4.29,core $3.69-$4.99,Portrait,Adventure
+180,Escape Room Puzzles,escaperoompuzzles,com.msp.escaperoompuzzles,7.49,mid $5.49-$7.99,Portrait,Puzzle
+181,Candy Drop Columns,candydropcolumns,com.msp.candydropcolumns,5.99,mid $5.49-$7.99,Portrait,Puzzle
+182,Gem Miner Dig,gemminerdig,com.msp.gemminerdig,3.79,core $3.69-$4.99,Portrait,Arcade Puzzle
+183,Gold Rush Prospector,goldrushprospector,com.msp.goldrushprospector,4.99,core $3.69-$4.99,Landscape,Arcade
+184,Diamond Cave Digger,diamondcavedigger,com.msp.diamondcavedigger,3.99,core $3.69-$4.99,Portrait,Puzzle
+185,Crystal Cave Platformer,crystalcaveplatformer,com.msp.crystalcaveplatformer,3.79,core $3.69-$4.99,Landscape,Platformer
+186,Mushroom Forest Jump,mushroomforestjump,com.msp.mushroomforestjump,8.49,premium $8.49-$9.99,Landscape,Platformer
+187,Robot Platform Factory,robotplatformfactory,com.msp.robotplatformfactory,8.99,premium $8.49-$9.99,Landscape,Platformer
+188,Cave Explorer Grapple,caveexplorergrapple,com.msp.caveexplorergrapple,4.79,core $3.69-$4.99,Landscape,Platformer
+189,Sky Island Platformer,skyislandplatformer,com.msp.skyislandplatformer,6.49,mid $5.49-$7.99,Landscape,Platformer
+190,Underwater Pearl Diver,underwaterpearldiver,com.msp.underwaterpearldiver,9.99,premium $8.49-$9.99,Landscape,Platformer Arcade
+191,Bee Flower Pollinator,beeflowerpollinator,com.msp.beeflowerpollinator,4.79,core $3.69-$4.99,Portrait,Arcade
+192,Butterfly Garden Flight,butterflygardenflight,com.msp.butterflygardenflight,4.49,core $3.69-$4.99,Portrait,Arcade
+193,Firefly Night Catcher,fireflynightcatcher,com.msp.fireflynightcatcher,8.99,premium $8.49-$9.99,Portrait,Arcade
+194,Snowball Fight Arena,snowballfightarena,com.msp.snowballfightarena,6.99,mid $5.49-$7.99,Landscape,Arcade
+195,Water Balloon Battle,waterballoonbattle,com.msp.waterballoonbattle,3.79,core $3.69-$4.99,Portrait,Arcade
+196,Kite Festival Sky,kitefestivalsky,com.msp.kitefestivalsky,4.29,core $3.69-$4.99,Portrait,Arcade
+197,Hot Air Balloon Journey,hotairballoonjourney,com.msp.hotairballoonjourney,5.99,mid $5.49-$7.99,Portrait,Arcade
+198,Paper Plane Flight,paperplaneflight,com.msp.paperplaneflight,4.79,core $3.69-$4.99,Landscape,Arcade
+199,Bubble Tea Shop Rush,bubbleteashoprush,com.msp.bubbleteashoprush,4.29,core $3.69-$4.99,Portrait,Simulation
+200,Tiny Kingdom Builder,tinykingdombuilder,com.msp.tinykingdombuilder,4.79,core $3.69-$4.99,Landscape,Strategy Simulation

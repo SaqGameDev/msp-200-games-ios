@@ -1,0 +1,89 @@
+name: iOS screenshots (real, simulator)
+
+# Manual dispatch ONLY — same public-during-builds safety model as ios-build.
+# Screenshots are captured from the running game in the iOS Simulator via
+# simctl. No AI imagery, no mockups, no compositing.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pilot = 1 game, range = e.g. 1-20, list = slugs, all = 200"
+        type: choice
+        options: [pilot, range, list, all]
+        default: pilot
+      arg:
+        description: "range (1-20) or comma-separated slugs for list mode"
+        type: string
+        default: ""
+      device:
+        description: "Simulator device (6.9in default; iPhone 14 Plus = 6.5in)"
+        type: string
+        default: "iPhone 17 Pro Max"
+      max_parallel:
+        description: "Parallel macOS jobs"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          ARG: ${{ inputs.arg }}
+        run: python3 scripts/plan_matrix.py
+
+  screenshots:
+    needs: plan
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "Xcode 26 not on runner"; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Cache Godot 4.8 + templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.8
+          key: godot-4.8-macos-ios-templates-v1
+
+      - name: Install Godot 4.8
+        run: bash scripts/install_godot.sh
+
+      - name: Export Xcode project (${{ matrix.slug }})
+        env:
+          # Simulator build is unsigned; team ID only fills the preset.
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/export_xcode.sh "${{ matrix.slug }}"
+
+      - name: Capture real screenshots (${{ matrix.slug }})
+        env:
+          SIM_DEVICE: ${{ inputs.device }}
+        run: >
+          bash scripts/screenshots_one.sh "${{ matrix.slug }}"
+          "${{ matrix.bundle_id }}" "${{ matrix.orientation }}"
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.slug }}
+          path: artifacts/screenshots/${{ matrix.slug }}/
+          retention-days: 30
+          if-no-files-found: error

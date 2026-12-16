@@ -1,0 +1,91 @@
+name: iOS build (signed IPAs)
+
+# Manual dispatch ONLY. This repo is flipped public only while builds run;
+# no push/pull_request triggers, so untrusted code can never run with secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "pilot = 1 game, range = e.g. 1-20, list = slugs, all = 200"
+        type: choice
+        options: [pilot, range, list, all]
+        default: pilot
+      arg:
+        description: "range (1-20) or comma-separated slugs for list mode"
+        type: string
+        default: ""
+      max_parallel:
+        description: "Parallel macOS jobs"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ inputs.mode }}-${{ inputs.arg }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          ARG: ${{ inputs.arg }}
+        run: python3 scripts/plan_matrix.py
+
+  build:
+    needs: plan
+    runs-on: macos-15
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26 (iOS 26 SDK, required for App Store uploads)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "Xcode 26 not on runner"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Cache Godot 4.8 + templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.8
+          key: godot-4.8-macos-ios-templates-v1
+
+      - name: Install Godot 4.8
+        run: bash scripts/install_godot.sh
+
+      - name: Export Xcode project (${{ matrix.slug }})
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/export_xcode.sh "${{ matrix.slug }}"
+
+      - name: Archive + signed IPA (${{ matrix.slug }})
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          DIST_CERT_P12_BASE64: ${{ secrets.DIST_CERT_P12_BASE64 }}
+          DIST_CERT_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
+        run: bash scripts/build_ipa.sh "${{ matrix.slug }}" "${{ matrix.bundle_id }}"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa-${{ matrix.slug }}
+          path: artifacts/${{ matrix.slug }}.ipa
+          retention-days: 30
+          if-no-files-found: error
