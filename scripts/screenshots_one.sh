@@ -82,7 +82,7 @@ for SCREEN in menu play; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   # --screen= is handled by framework.gd: enters menu / demo gameplay and stays.
   # Launch attached to console so Godot startup errors land in the artifact.
-  xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" --screen="$SCREEN" \
+  xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" -- --screen="$SCREEN" \
     > "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>&1 &
   LAUNCH_PID=$!
   # x86_64/Rosetta simulator is slow to create the GL ES context (pilot:

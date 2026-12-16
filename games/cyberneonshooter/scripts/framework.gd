@@ -136,7 +136,7 @@ func _ready() -> void:
 		call_deferred("_run_screen")
 
 func _parse_args() -> void:
-	for a in OS.get_cmdline_user_args():
+	for a in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if a == "--smoke":
 			smoke_mode = true
 		elif a.begins_with("--shot="):
