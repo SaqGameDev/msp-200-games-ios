@@ -70,7 +70,7 @@ jobs:
       - name: Export Xcode project (${{ matrix.slug }})
         env:
           # Simulator build is unsigned; team ID only fills the preset.
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_TEAM_ID || 'ABCDE12345' }}
         run: bash scripts/export_xcode.sh "${{ matrix.slug }}" "${{ matrix.orientation }}"
 
       - name: Capture real screenshots (${{ matrix.slug }})
