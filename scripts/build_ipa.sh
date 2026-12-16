@@ -46,17 +46,18 @@ if [ -n "${DIST_CERT_P12_BASE64:-}" ]; then
   rm -f "$RUNNER_TEMP/dist.p12"
 fi
 
+# Archive UNSIGNED, sign at export. Automatic development signing fails on
+# fresh CI runners ("already has an Apple Development certificate for this
+# machine, private key not in keychain") once any earlier job created one,
+# and parallel jobs would revoke each other's certs. ExportArchive with
+# automatic signing + ASC API key does distribution signing/profile.
 xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
   -destination "generic/platform=iOS" \
   -archivePath "$OUT/$SLUG.xcarchive" \
   DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
   PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
-  CODE_SIGN_STYLE=Automatic \
-  CODE_SIGN_IDENTITY="Apple Development" \
-  -allowProvisioningUpdates \
-  -authenticationKeyPath "$KEY_PATH" \
-  -authenticationKeyID "$ASC_KEY_ID" \
-  -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
   archive
 
 cat > "$OUT/ExportOptions.plist" <<PLIST
