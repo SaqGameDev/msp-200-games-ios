@@ -70,7 +70,7 @@ jobs:
       - name: Export Xcode project (${{ matrix.slug }})
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: bash scripts/export_xcode.sh "${{ matrix.slug }}"
+        run: bash scripts/export_xcode.sh "${{ matrix.slug }}" "${{ matrix.orientation }}"
 
       - name: Archive + signed IPA (${{ matrix.slug }})
         env:
