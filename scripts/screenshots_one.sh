@@ -113,8 +113,14 @@ for SCREEN in menu play; do
 done
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 if [ "$ORIENTATION" = "Landscape" ]; then
-  echo "NOTE: landscape game — verify capture is 2868x1320 (6.9in). If the"
-  echo "simulator captured portrait canvas, rotate device and re-run this game."
+  # Simulator captures landscape content rotated in a portrait frame
+  # (verified crystalguardtd pilot); rotate the real capture 90deg CW
+  # to true 2868x1320 landscape.
+  for SCREEN in menu play; do
+    sips -r 90 "artifacts/screenshots/$SLUG/${SCREEN}.png" >/dev/null
+  done
+  echo "rotated landscape captures:"
+  sips -g pixelWidth -g pixelHeight "artifacts/screenshots/$SLUG/menu.png"
 fi
 
 # Validation: menu and play must differ and neither may be the known black frame
