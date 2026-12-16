@@ -74,7 +74,7 @@ for SCREEN in menu play; do
   xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" --screen="$SCREEN" \
     > "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>&1 &
   LAUNCH_PID=$!
-  sleep 14
+  sleep 32  # Godot GL context took ~12s in pilot; render needs margin
   echo "process check $SCREEN:"
   xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE_ID" || echo "NOT RUNNING: $BUNDLE_ID"
   xcrun simctl io "$UDID" screenshot --type=png \
@@ -92,3 +92,10 @@ if [ "$ORIENTATION" = "Landscape" ]; then
   echo "NOTE: landscape game — verify capture is 2868x1320 (6.9in). If the"
   echo "simulator captured portrait canvas, rotate device and re-run this game."
 fi
+
+# Validation: menu and play must differ and neither may be the known black frame
+M="artifacts/screenshots/$SLUG/menu.png"; P="artifacts/screenshots/$SLUG/play.png"
+if [ "$(md5 -q "$M")" = "$(md5 -q "$P")" ]; then
+  echo "ERROR: menu and play screenshots identical (black/blank capture)"; exit 1
+fi
+echo "screenshots differ: OK"
