@@ -69,13 +69,23 @@ xcrun simctl install "$UDID" "$APP"
 mkdir -p "artifacts/screenshots/$SLUG"
 for SCREEN in menu play; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
-  # --screen= is handled by framework.gd: enters menu / demo gameplay and stays
-  xcrun simctl launch "$UDID" "$BUNDLE_ID" --screen="$SCREEN"
-  sleep 6
+  # --screen= is handled by framework.gd: enters menu / demo gameplay and stays.
+  # Launch attached to console so Godot startup errors land in the artifact.
+  xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" --screen="$SCREEN" \
+    > "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>&1 &
+  LAUNCH_PID=$!
+  sleep 14
+  echo "process check $SCREEN:"
+  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE_ID" || echo "NOT RUNNING: $BUNDLE_ID"
   xcrun simctl io "$UDID" screenshot --type=png \
     "artifacts/screenshots/$SLUG/${SCREEN}.png"
   echo "captured $SLUG $SCREEN:"
   sips -g pixelWidth -g pixelHeight "artifacts/screenshots/$SLUG/${SCREEN}.png"
+  echo "--- console $SCREEN (tail) ---"
+  tail -30 "artifacts/screenshots/$SLUG/console-${SCREEN}.log" || true
+  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+  kill "$LAUNCH_PID" 2>/dev/null || true
+  wait "$LAUNCH_PID" 2>/dev/null || true
 done
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 if [ "$ORIENTATION" = "Landscape" ]; then
