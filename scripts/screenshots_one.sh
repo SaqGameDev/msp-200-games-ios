@@ -59,13 +59,24 @@ if [ -z "$UDID" ]; then
   RUNTIME=$(xcrun simctl list runtimes | grep -E "^iOS" | tail -1 | grep -oE 'com\.apple[^ ]*')
   UDID=$(xcrun simctl create "shots-$SLUG" "$SIM_DEVICE" "$RUNTIME")
 fi
+echo "simulator UDID=$UDID device=$SIM_DEVICE"
 xcrun simctl boot "$UDID" 2>/dev/null || true
-xcrun simctl bootstatus "$UDID" -b
+# bootstatus -b hung >40min on one runner; poll Booted state with a cap.
+BOOTED=0
+for i in $(seq 1 90); do
+  if xcrun simctl list devices | grep "$UDID" | grep -q "(Booted)"; then
+    BOOTED=1; echo "simulator Booted after $((i*2))s"; break
+  fi
+  sleep 2
+done
+[ "$BOOTED" = "1" ] || { echo "ERROR: simulator did not boot in 180s"; xcrun simctl list devices | grep "$UDID" || true; exit 1; }
+sleep 5
 # Clean status bar for store screenshots
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged \
   --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
-xcrun simctl install "$UDID" "$APP"
+python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:],timeout=240,check=True)' xcrun simctl install "$UDID" "$APP"
+echo "installed $BUNDLE_ID"
 mkdir -p "artifacts/screenshots/$SLUG"
 for SCREEN in menu play; do
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
@@ -88,7 +99,7 @@ for SCREEN in menu play; do
   sleep 3
   echo "process check $SCREEN:"
   xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE_ID" || echo "NOT RUNNING: $BUNDLE_ID"
-  xcrun simctl io "$UDID" screenshot --type=png \
+  python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:],timeout=120,check=True)' xcrun simctl io "$UDID" screenshot --type=png \
     "artifacts/screenshots/$SLUG/${SCREEN}.png"
   echo "captured $SLUG $SCREEN:"
   sips -g pixelWidth -g pixelHeight "artifacts/screenshots/$SLUG/${SCREEN}.png"
@@ -96,6 +107,7 @@ for SCREEN in menu play; do
   tail -30 "artifacts/screenshots/$SLUG/console-${SCREEN}.log" || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   kill "$LAUNCH_PID" 2>/dev/null || true
+  sleep 2; kill -9 "$LAUNCH_PID" 2>/dev/null || true
   wait "$LAUNCH_PID" 2>/dev/null || true
 done
 xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
