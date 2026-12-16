@@ -42,7 +42,7 @@ jobs:
 
   screenshots:
     needs: plan
-    runs-on: macos-15
+    runs-on: macos-26
     environment: ios-signing
     timeout-minutes: 60
     strategy:
