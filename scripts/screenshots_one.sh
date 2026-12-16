@@ -74,7 +74,18 @@ for SCREEN in menu play; do
   xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" --screen="$SCREEN" \
     > "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>&1 &
   LAUNCH_PID=$!
-  sleep 32  # Godot GL context took ~12s in pilot; render needs margin
+  # x86_64/Rosetta simulator is slow to create the GL ES context (pilot:
+  # ~12s before "Setting up an OpenGL ES 3.0 context", screenshot at 14s was
+  # pure black). Wait for framework.gd SCREEN_READY, up to 120s.
+  READY=0
+  for i in $(seq 1 60); do
+    sleep 2
+    if grep -q "SCREEN_READY" "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>/dev/null; then
+      READY=1; echo "SCREEN_READY $SCREEN after $((i*2))s"; break
+    fi
+  done
+  [ "$READY" = "1" ] || echo "WARNING: no SCREEN_READY for $SCREEN after 120s"
+  sleep 3
   echo "process check $SCREEN:"
   xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE_ID" || echo "NOT RUNNING: $BUNDLE_ID"
   xcrun simctl io "$UDID" screenshot --type=png \
