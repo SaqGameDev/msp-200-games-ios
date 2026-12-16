@@ -86,17 +86,18 @@ for SCREEN in menu play; do
     > "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>&1 &
   LAUNCH_PID=$!
   # x86_64/Rosetta simulator is slow to create the GL ES context (pilot:
-  # ~12s before "Setting up an OpenGL ES 3.0 context", screenshot at 14s was
-  # pure black). Wait for framework.gd SCREEN_READY, up to 120s.
+  # ~9-12s before "Setting up an OpenGL ES 3.0 context", screenshot 2s after
+  # that was pure black; Godot print() does not reach console-pty, so
+  # SCREEN_READY never appears). Wait for GL context, then render margin.
   READY=0
-  for i in $(seq 1 60); do
+  for i in $(seq 1 45); do
     sleep 2
-    if grep -q "SCREEN_READY" "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>/dev/null; then
-      READY=1; echo "SCREEN_READY $SCREEN after $((i*2))s"; break
+    if grep -q "OpenGL ES" "artifacts/screenshots/$SLUG/console-${SCREEN}.log" 2>/dev/null; then
+      READY=1; echo "GL context $SCREEN after $((i*2))s"; break
     fi
   done
-  [ "$READY" = "1" ] || echo "WARNING: no SCREEN_READY for $SCREEN after 120s"
-  sleep 3
+  [ "$READY" = "1" ] || echo "WARNING: no GL context for $SCREEN after 90s"
+  sleep 30
   echo "process check $SCREEN:"
   xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE_ID" || echo "NOT RUNNING: $BUNDLE_ID"
   python3 -c 'import subprocess,sys; subprocess.run(sys.argv[1:],timeout=120,check=True)' xcrun simctl io "$UDID" screenshot --type=png \

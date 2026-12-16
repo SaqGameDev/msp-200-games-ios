@@ -1,0 +1,90 @@
+name: iOS screenshots chunked (real, simulator)
+
+# Manual dispatch ONLY. 10 games/job sequentially on one runner — runner
+# acquisition is the bottleneck; single-game jobs get queue-cancelled.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "all = 200, range = game numbers e.g. 1-20, list = slugs"
+        type: choice
+        options: [all, range, list]
+        default: all
+      arg:
+        description: "range (1-20) or comma-separated slugs for list mode"
+        type: string
+        default: ""
+      device:
+        description: "Simulator device"
+        type: string
+        default: "iPhone 17 Pro Max"
+      max_parallel:
+        description: "Parallel macOS jobs"
+        type: string
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          ARG: ${{ inputs.arg }}
+          CHUNK: "10"
+        run: python3 scripts/plan_chunks.py
+
+  screenshots:
+    needs: plan
+    runs-on: macos-26
+    environment: ios-signing
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "Xcode 26 not on runner"; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Cache Godot 4.8 + templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/godot-4.8
+            ~/.cache/accesskit-sim
+          key: godot-4.8-macos-arm64-ios-templates-v3
+
+      - name: Install Godot 4.8
+        run: bash scripts/install_godot.sh
+
+      - name: Build AccessKit x86_64 simulator lib (template gap)
+        run: bash scripts/build_accesskit_sim.sh
+
+      - name: Capture chunk ${{ matrix.chunk }}
+        env:
+          SIM_DEVICE: ${{ inputs.device }}
+          GAMES: ${{ matrix.games }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID != '' && secrets.APPLE_TEAM_ID || 'ABCDE12345' }}
+        run: bash scripts/screenshots_chunk.sh
+
+      - name: Upload screenshots chunk ${{ matrix.chunk }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-chunk-${{ matrix.chunk }}
+          path: artifacts/screenshots/
+          retention-days: 30
+          if-no-files-found: warn
