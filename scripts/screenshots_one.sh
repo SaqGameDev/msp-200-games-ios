@@ -4,7 +4,7 @@
 # Env: SIM_DEVICE (default "iPhone 17 Pro Max", 6.9" 1320x2868).
 #      For 6.5" fallback set SIM_DEVICE="iPhone 14 Plus" (1284x2778).
 # Godot's official template simulator slice is x86_64-only, so we build
-# ARCHS=x86_64 and run under Rosetta on Apple Silicon runners.
+# ARCHS=arm64 and run under Rosetta on Apple Silicon runners.
 set -euo pipefail
 SLUG="$1"; BUNDLE_ID="$2"; ORIENTATION="${3:-Portrait}"
 SIM_DEVICE="${SIM_DEVICE:-iPhone 17 Pro Max}"
@@ -15,7 +15,7 @@ SCHEME=$(basename "$PROJ" .xcodeproj)
 # Build simulator app (unsigned)
 xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug \
   -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-  ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
+  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
   -derivedDataPath "$OUT/sim-derived" \
   CODE_SIGNING_ALLOWED=NO build
 APP=$(find "$OUT/sim-derived/Build/Products" -maxdepth 2 -name "*.app" | head -1)
