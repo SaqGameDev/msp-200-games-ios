@@ -4,7 +4,7 @@
 # Env: SIM_DEVICE (default "iPhone 17 Pro Max", 6.9" 1320x2868).
 #      For 6.5" fallback set SIM_DEVICE="iPhone 14 Plus" (1284x2778).
 # Godot's official template simulator slice is x86_64-only, so we build
-# ARCHS=arm64 and run under Rosetta on Apple Silicon runners.
+# ARCHS=x86_64 and run under Rosetta on Apple Silicon runners.
 set -euo pipefail
 SLUG="$1"; BUNDLE_ID="$2"; ORIENTATION="${3:-Portrait}"
 SIM_DEVICE="${SIM_DEVICE:-iPhone 17 Pro Max}"
@@ -12,10 +12,41 @@ OUT="build/ios/$SLUG"
 PROJ=$(find "$OUT" -maxdepth 2 -name "*.xcodeproj" | head -1)
 SCHEME=$(basename "$PROJ" .xcodeproj)
 
+# Godot 4.8 template: libgodot simulator slice is x86_64, AccessKit
+# simulator slice is arm64-only. Merge our x86_64 AccessKit build into the
+# exported xcframework so the x86_64 simulator build can link.
+AK_XCF=$(find "$OUT" -maxdepth 3 -name "AccessKit.xcframework" | head -1)
+AK_LIB="${ACCESSKIT_CACHE:-$HOME/.cache/accesskit-sim}/libaccesskit.a"
+if [ -n "$AK_XCF" ] && [ -f "$AK_LIB" ]; then
+  SIM_SLICE="$AK_XCF/ios-arm64-simulator"
+  if [ -d "$SIM_SLICE" ]; then
+    lipo -create "$SIM_SLICE/libaccesskit.a" "$AK_LIB" -output "$SIM_SLICE/libaccesskit-fat.a"
+    mv "$SIM_SLICE/libaccesskit-fat.a" "$SIM_SLICE/libaccesskit.a"
+    mv "$SIM_SLICE" "$AK_XCF/ios-arm64_x86_64-simulator"
+    python3 - "$AK_XCF/Info.plist" <<'PY'
+import plistlib, sys
+path = sys.argv[1]
+d = plistlib.load(open(path, "rb"))
+for lib in d.get("AvailableLibraries", []):
+    if lib.get("SupportedPlatformVariant") == "simulator":
+        lib["LibraryIdentifier"] = "ios-arm64_x86_64-simulator"
+        archs = lib.get("SupportedArchitectures", [])
+        if "x86_64" not in archs:
+            archs.append("x86_64")
+        lib["SupportedArchitectures"] = archs
+plistlib.dump(d, open(path, "wb"))
+print("AccessKit xcframework patched for x86_64 simulator")
+PY
+    lipo -info "$AK_XCF/ios-arm64_x86_64-simulator/libaccesskit.a"
+  fi
+else
+  echo "WARN: AccessKit xcframework or x86_64 lib missing (xcf=$AK_XCF lib=$AK_LIB)"
+fi
+
 # Build simulator app (unsigned)
 xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Debug \
   -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
-  ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+  ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
   -derivedDataPath "$OUT/sim-derived" \
   CODE_SIGNING_ALLOWED=NO build
 APP=$(find "$OUT/sim-derived/Build/Products" -maxdepth 2 -name "*.app" | head -1)

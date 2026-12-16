@@ -62,11 +62,16 @@ jobs:
       - name: Cache Godot 4.8 + templates
         uses: actions/cache@v4
         with:
-          path: ~/.cache/godot-4.8
-          key: godot-4.8-macos-arm64-ios-templates-v2
+          path: |
+            ~/.cache/godot-4.8
+            ~/.cache/accesskit-sim
+          key: godot-4.8-macos-arm64-ios-templates-v3
 
       - name: Install Godot 4.8
         run: bash scripts/install_godot.sh
+
+      - name: Build AccessKit x86_64 simulator lib (template gap)
+        run: bash scripts/build_accesskit_sim.sh
 
       - name: Export Xcode project (${{ matrix.slug }})
         env:
