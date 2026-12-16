@@ -1,0 +1,104 @@
+name: iOS upload to App Store Connect
+
+# Manual dispatch ONLY. Rebuilds signed IPA per slug (same scripts as
+# ios-build-chunked) and uploads to App Store Connect via altool with the
+# ASC API key from secrets. Accepted upload != processed; ASC processing
+# takes additional time after this workflow succeeds.
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: "Comma-separated slugs"
+        type: string
+        default: "neonbrickbreaker"
+      build_version:
+        description: "Optional CFBundleVersion override (e.g. 1.0.1) if build already exists in ASC"
+        type: string
+        default: ""
+      max_parallel:
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          MODE: list
+          ARG: ${{ inputs.slugs }}
+        run: python3 scripts/plan_matrix.py
+
+  upload:
+    needs: plan
+    runs-on: macos-26-intel
+    environment: ios-signing
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "Xcode 26 not on runner"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun altool --version || true
+      - name: Cache Godot 4.8 + templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.8
+          key: godot-4.8-macos-macos-26-intel-ios-templates-v1
+      - name: Install Godot 4.8
+        run: bash scripts/install_godot.sh
+      - name: Build signed IPA ${{ matrix.slug }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          BUILD_VERSION: ${{ inputs.build_version }}
+        run: |
+          if [ -n "$BUILD_VERSION" ]; then
+            sed -i '' "s|^application/version=.*|application/version=\"$BUILD_VERSION\"|" "games/${{ matrix.slug }}/export_presets.cfg"
+            grep '^application/version' "games/${{ matrix.slug }}/export_presets.cfg"
+          fi
+          bash scripts/export_xcode.sh "${{ matrix.slug }}" "${{ matrix.orientation }}"
+          bash scripts/build_ipa.sh "${{ matrix.slug }}" "${{ matrix.bundle_id }}"
+          ls -la artifacts/
+      - name: Upload to App Store Connect ${{ matrix.slug }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          set +e
+          xcrun altool --upload-app -f "artifacts/${{ matrix.slug }}.ipa" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format json \
+            2>&1 | tee upload-result.json
+          RC=${PIPESTATUS[0]}
+          rm -f ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          echo "altool exit code: $RC"
+          exit $RC
+      - name: Keep IPA + upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uploaded-${{ matrix.slug }}
+          path: |
+            artifacts/${{ matrix.slug }}.ipa
+            upload-result.json
+          retention-days: 30
+          if-no-files-found: warn
