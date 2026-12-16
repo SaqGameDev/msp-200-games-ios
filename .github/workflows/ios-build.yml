@@ -43,6 +43,7 @@ jobs:
   build:
     needs: plan
     runs-on: macos-15
+    environment: ios-signing
     timeout-minutes: 90
     strategy:
       fail-fast: false
