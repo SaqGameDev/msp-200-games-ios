@@ -42,7 +42,7 @@ jobs:
 
   build:
     needs: plan
-    runs-on: macos-26
+    runs-on: macos-26-intel
     environment: ios-signing
     timeout-minutes: 90
     strategy:
@@ -63,7 +63,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/godot-4.8
-          key: godot-4.8-macos-arm64-ios-templates-v3
+          key: godot-4.8-macos-intel-ios-templates-v1
 
       - name: Install Godot 4.8
         run: bash scripts/install_godot.sh

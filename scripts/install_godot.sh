@@ -18,7 +18,8 @@ if [ ! -x "$CACHE/Godot.app/Contents/MacOS/Godot" ]; then
   if [ -f "$CACHE/godot.zip" ] && ! unzip -tq "$CACHE/godot.zip" >/dev/null 2>&1; then
     rm -f "$CACHE/godot.zip"   # partial from a failed run; -C - would resume garbage
   fi
-  fetch "$BASE/Godot_v${GODOT_VERSION}-stable_macos.arm64.zip" "$CACHE/godot.zip"
+  ARCH="$(uname -m)"; [ "$ARCH" = "arm64" ] || ARCH="x86_64"
+  fetch "$BASE/Godot_v${GODOT_VERSION}-stable_macos.${ARCH}.zip" "$CACHE/godot.zip"
   unzip -q -o "$CACHE/godot.zip" -d "$CACHE"
   rm -f "$CACHE/godot.zip"
 fi
