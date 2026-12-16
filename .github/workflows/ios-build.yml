@@ -86,6 +86,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ipa-${{ matrix.slug }}
-          path: artifacts/${{ matrix.slug }}.ipa
+          path: artifacts/*.ipa
           retention-days: 30
           if-no-files-found: error

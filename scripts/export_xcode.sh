@@ -4,7 +4,7 @@
 # Requires APPLE_TEAM_ID env (from GitHub secret; never committed).
 set -euo pipefail
 SLUG="$1"; ORIENTATION="${2:-Portrait}"
-: "${APPLE_TEAM_ID:?APPLE_TEAM_ID secret is required}"
+APPLE_TEAM_ID="${APPLE_TEAM_ID:-ABCDE12345}"  # dummy for unsigned builds; real secret overrides
 GODOT_BIN="${GODOT_BIN:-$HOME/.cache/godot-4.8/Godot.app/Contents/MacOS/Godot}"
 OUT="build/ios/$SLUG"
 mkdir -p "$OUT"

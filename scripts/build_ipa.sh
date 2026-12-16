@@ -7,7 +7,22 @@
 #   DIST_CERT_P12_BASE64, DIST_CERT_PASSWORD
 set -euo pipefail
 SLUG="$1"; BUNDLE_ID="$2"
-: "${APPLE_TEAM_ID:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}" "${ASC_KEY_P8_BASE64:?}"
+if [ -z "${APPLE_TEAM_ID:-}" ] || [ -z "${ASC_KEY_ID:-}" ] || [ -z "${ASC_ISSUER_ID:-}" ] || [ -z "${ASC_KEY_P8_BASE64:-}" ]; then
+  echo "Apple signing secrets not set - building UNSIGNED IPA (cannot install/submit; signed build runs automatically once secrets exist)"
+  OUT="build/ios/$SLUG"
+  PROJ=$(find "$OUT" -maxdepth 2 -name "*.xcodeproj" | head -1)
+  SCHEME=$(basename "$PROJ" .xcodeproj)
+  xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
+    -destination "generic/platform=iOS" -derivedDataPath "$OUT/derived" \
+    PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CODE_SIGNING_ALLOWED=NO build
+  APP=$(find "$OUT/derived/Build/Products" -maxdepth 2 -name "*.app" | head -1)
+  [ -n "$APP" ] || { echo "ERROR: no .app built for $SLUG"; exit 1; }
+  mkdir -p artifacts "$OUT/Payload"
+  cp -R "$APP" "$OUT/Payload/"
+  (cd "$OUT" && zip -qry "$OLDPWD/artifacts/${SLUG}-unsigned.ipa" Payload)
+  echo "UNSIGNED IPA ready: artifacts/${SLUG}-unsigned.ipa"
+  exit 0
+fi
 OUT="build/ios/$SLUG"
 PROJ=$(find "$OUT" -maxdepth 2 -name "*.xcodeproj" | head -1)
 SCHEME=$(basename "$PROJ" .xcodeproj)
