@@ -63,7 +63,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/godot-4.8
-          key: godot-4.8-macos-ios-templates-v1
+          key: godot-4.8-macos-arm64-ios-templates-v2
 
       - name: Install Godot 4.8
         run: bash scripts/install_godot.sh

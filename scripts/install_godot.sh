@@ -7,7 +7,7 @@ CACHE="${GODOT_CACHE:-$HOME/.cache/godot-${GODOT_VERSION}}"
 mkdir -p "$CACHE"
 
 if [ ! -x "$CACHE/Godot.app/Contents/MacOS/Godot" ]; then
-  curl -fsSL -o "$CACHE/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+  curl -fsSL -o "$CACHE/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_macos.arm64.zip"
   unzip -q -o "$CACHE/godot.zip" -d "$CACHE"
   rm -f "$CACHE/godot.zip"
 fi
