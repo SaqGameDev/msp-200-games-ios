@@ -1,0 +1,30 @@
+name: ASC submit for review (API)
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Game slug"
+        type: string
+        default: "neonbrickbreaker"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyjwt cryptography requests
+      - name: Submit ${{ inputs.slug }} via ASC API
+        env:
+          SLUG: ${{ inputs.slug }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: python3 scripts/asc_submit.py
