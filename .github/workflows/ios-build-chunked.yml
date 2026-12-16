@@ -1,0 +1,102 @@
+name: iOS build chunked (signed IPAs)
+
+# Manual dispatch ONLY. Each job builds CHUNK games sequentially on one
+# runner (macOS runner acquisition is the bottleneck).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [all, range, list]
+        default: all
+      arg:
+        type: string
+        default: ""
+      chunk:
+        type: string
+        default: "10"
+      max_parallel:
+        type: string
+        default: "20"
+      runner:
+        type: string
+        default: "macos-26-intel"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          ARG: ${{ inputs.arg }}
+          CHUNK: ${{ inputs.chunk }}
+        run: python3 scripts/plan_chunks.py
+
+  build:
+    needs: plan
+    runs-on: ${{ inputs.runner }}
+    environment: ios-signing
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "Xcode 26 not on runner"; ls /Applications | grep -i xcode; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Cache Godot 4.8 + templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.8
+          key: godot-4.8-macos-${{ inputs.runner }}-ios-templates-v1
+      - name: Install Godot 4.8
+        run: bash scripts/install_godot.sh
+      - name: Build chunk ${{ matrix.chunk }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          GAMES: ${{ matrix.games }}
+        run: |
+          mkdir -p artifacts
+          FAILED=""
+          IFS=';' read -ra ENTRIES <<< "$GAMES"
+          for e in "${ENTRIES[@]}"; do
+            IFS='|' read -r SLUG BUNDLE ORIENT <<< "$e"
+            echo "::group::$SLUG"
+            if bash scripts/export_xcode.sh "$SLUG" "$ORIENT" && bash scripts/build_ipa.sh "$SLUG" "$BUNDLE"; then
+              echo "OK $SLUG"
+            else
+              echo "FAIL $SLUG"; FAILED="$FAILED $SLUG"
+            fi
+            echo "::endgroup::"
+            rm -rf "build/ios/$SLUG"
+            df -h . | tail -1
+          done
+          ls -la artifacts/
+          echo "FAILED_GAMES:$FAILED" | tee failed.txt
+          [ -z "$FAILED" ]
+      - name: Upload IPAs chunk ${{ matrix.chunk }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipas-chunk-${{ matrix.chunk }}
+          path: |
+            artifacts/*.ipa
+            failed.txt
+          retention-days: 30
+          if-no-files-found: warn
