@@ -202,7 +202,7 @@ def main():
 
     # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
     d = {"included": []}
-    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities.territory"
+    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities"
     for page in range(30):
         st, dd = req("GET", url, fatal=False)
         inc = dd.get("included", [])
