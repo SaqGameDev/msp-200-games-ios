@@ -200,6 +200,21 @@ def main():
                     {"type": "territoryAvailabilities", "id": x["id"]} for x in included]}}},
             "included": included}, fatal=False)
 
+    # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
+    st, d = req("GET", f"/v1/apps/{app_id}/appAvailabilityV2"
+                       "?include=territoryAvailabilities&limit[territoryAvailabilities]=200",
+                fatal=False)
+    print("availability readback", st, d.get("data", {}).get("attributes"))
+    for inc in d.get("included", []):
+        terr = inc.get("relationships", {}).get("territory", {}).get("data", {})
+        if terr.get("id") == "CHN" and inc["attributes"].get("available"):
+            for ver in ("v2", "v1"):
+                st2, _ = req("PATCH", f"/{ver}/territoryAvailabilities/{inc['id']}",
+                    {"data": {"type": "territoryAvailabilities", "id": inc["id"],
+                              "attributes": {"available": False}}}, fatal=False)
+                if st2 in (200, 201, 204):
+                    print("CHN excluded via", ver); break
+
     # --- app privacy: data not collected ---
     for path in (f"/v1/apps/{app_id}/dataUsages?limit=50",
                  f"/v1/apps/{app_id}/appDataUsages?limit=50",
