@@ -202,20 +202,21 @@ def main():
 
     # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
     d = {"included": []}
-    for path in (f"/v2/appAvailabilities/{app_id}?include=territoryAvailabilities"
-                 "&limit[territoryAvailabilities]=200",
-                 f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities",
-                 f"/v2/appAvailabilities/{app_id}/territoryAvailabilities?limit=200"):
-        st, dd = req("GET", path, fatal=False)
-        print("availability probe", path.split("?")[0], st,
-              "included", len(dd.get("included", [])), "data",
-              len(dd.get("data", [])) if isinstance(dd.get("data"), list) else dd.get("data", {}).get("attributes"))
-        if st == 200:
-            d = dd
-            if isinstance(dd.get("data"), list):
-                d = {"included": dd["data"]}
-            if d.get("included"):
-                break
+    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities"
+    for page in range(30):
+        st, dd = req("GET", url, fatal=False)
+        inc = dd.get("included", [])
+        print("availability page", page, st, "included", len(inc),
+              [i.get("relationships", {}).get("territory", {}).get("data", {}).get("id")
+               for i in inc])
+        d["included"].extend(inc)
+        if any(i.get("relationships", {}).get("territory", {}).get("data", {}).get("id") == "CHN"
+               for i in inc):
+            break
+        nxt = dd.get("links", {}).get("next")
+        if not nxt:
+            break
+        url = nxt
     for inc in d.get("included", []):
         terr = inc.get("relationships", {}).get("territory", {}).get("data", {})
         if (terr.get("id") == "CHN" or "CHN" in inc["id"]) and inc["attributes"].get("available"):
