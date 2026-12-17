@@ -92,8 +92,11 @@ def main():
         print("ageRating current", json.dumps(cur))
         bool_fields = {"gambling", "lootBox", "unrestrictedWebAccess", "socialMedia",
             "socialMediaAgeRestricted", "userGeneratedContent", "messagingAndChat",
-            "healthOrWellnessTopics", "parentalControls", "advertising"}
-        skip = {"ageRatingOverride", "kidsAgeBand", "ageRatingOverrideV2"}
+            "healthOrWellnessTopics", "parentalControls", "advertising",
+            "datingAndRelationships", "sharedLocation", "ageAssurance"}
+        skip = {"ageRatingOverride", "kidsAgeBand", "ageRatingOverrideV2",
+                "developerAgeRatingInfoUrl", "gracRatingClassificationNumber",
+                "koreaAgeRatingOverride"}
         attrs = {}
         for k, v in cur.items():
             if k in skip: continue
