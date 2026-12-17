@@ -201,35 +201,16 @@ def main():
             "included": included}, fatal=False)
 
     # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
-    d = {"included": []}
-    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities"
-    for page in range(30):
-        st, dd = req("GET", url, fatal=False)
-        inc = dd.get("included", [])
-        print("availability page", page, st, "included", len(inc),
-              [i.get("relationships", {}).get("territory", {}).get("data", {}).get("id")
-               for i in inc])
-        if page == 0:
-            print("availability data", json.dumps(dd.get("data"))[:1500])
-            print("availability included0", json.dumps(inc[:2])[:1500])
-            print("availability links", dd.get("links"))
-        d["included"].extend(inc)
-        if any(i.get("relationships", {}).get("territory", {}).get("data", {}).get("id") == "CHN"
-               for i in inc):
+    chn_id = base64.urlsafe_b64encode(
+        json.dumps({"s": app_id, "t": "CHN"}, separators=(",", ":")).encode()
+    ).decode().rstrip("=")
+    for ver in ("v1", "v2"):
+        st2, _ = req("PATCH", f"/{ver}/territoryAvailabilities/{chn_id}",
+            {"data": {"type": "territoryAvailabilities", "id": chn_id,
+                      "attributes": {"available": False}}}, fatal=False)
+        print("CHN exclude", ver, st2)
+        if st2 in (200, 201, 204):
             break
-        nxt = dd.get("links", {}).get("next")
-        if not nxt:
-            break
-        url = nxt
-    for inc in d.get("included", []):
-        terr = inc.get("relationships", {}).get("territory", {}).get("data", {})
-        if (terr.get("id") == "CHN" or "CHN" in inc["id"]) and inc["attributes"].get("available"):
-            for ver in ("v2", "v1"):
-                st2, _ = req("PATCH", f"/{ver}/territoryAvailabilities/{inc['id']}",
-                    {"data": {"type": "territoryAvailabilities", "id": inc["id"],
-                              "attributes": {"available": False}}}, fatal=False)
-                if st2 in (200, 201, 204):
-                    print("CHN excluded via", ver); break
 
     # --- app privacy: data not collected ---
     for path in (f"/v1/apps/{app_id}/dataUsages?limit=50",
