@@ -27,13 +27,13 @@ def req(method, path, body=None, ok=(200, 201, 204), fatal=True):
     r = S.request(method, url, json=body,
                   headers={"Authorization": f"Bearer {token()}",
                            "Content-Type": "application/json"}, timeout=120)
-    print(f"{method} {path.split('?')[0]} -> {r.status}", flush=True)
-    if r.status not in ok:
+    print(f"{method} {path.split('?')[0]} -> {r.status_code_code}", flush=True)
+    if r.status_code not in ok:
         print("  ERROR BODY:", r.text[:2000], flush=True)
         if fatal:
-            raise SystemExit(f"FAILED {method} {path} {r.status}")
-        return r.status, {}
-    return r.status, (r.json() if r.text else {})
+            raise SystemExit(f"FAILED {method} {path} {r.status_code_code}")
+        return r.status_code, {}
+    return r.status_code, (r.json() if r.text else {})
 
 def main():
     rows = list(csv.DictReader(open("appstore-metadata.csv")))
@@ -150,7 +150,7 @@ def main():
                 chunk = data[op["offset"]:op["offset"] + op["length"]]
                 hdrs = {h["name"]: h["value"] for h in op.get("requestHeaders", [])}
                 r = requests.request(op["method"], op["url"], data=chunk, headers=hdrs, timeout=300)
-                print("  upload chunk", r.status)
+                print("  upload chunk", r.status_code)
             req("PATCH", f"/v1/appScreenshots/{shot_id}", {"data": {"type": "appScreenshots",
                 "id": shot_id, "attributes": {"uploaded": True,
                 "sourceFileChecksum": hashlib.md5(data).hexdigest()}}}, fatal=False)
