@@ -202,13 +202,17 @@ def main():
 
     # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
     d = {"included": []}
-    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities"
+    url = f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities.territory"
     for page in range(30):
         st, dd = req("GET", url, fatal=False)
         inc = dd.get("included", [])
         print("availability page", page, st, "included", len(inc),
               [i.get("relationships", {}).get("territory", {}).get("data", {}).get("id")
                for i in inc])
+        if page == 0:
+            print("availability data", json.dumps(dd.get("data"))[:1500])
+            print("availability included0", json.dumps(inc[:2])[:1500])
+            print("availability links", dd.get("links"))
         d["included"].extend(inc)
         if any(i.get("relationships", {}).get("territory", {}).get("data", {}).get("id") == "CHN"
                for i in inc):
