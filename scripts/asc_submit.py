@@ -201,13 +201,24 @@ def main():
             "included": included}, fatal=False)
 
     # --- exclude China mainland (AIGC/security compliance forms block first submission) ---
-    st, d = req("GET", f"/v1/apps/{app_id}/appAvailabilityV2"
-                       "?include=territoryAvailabilities&limit[territoryAvailabilities]=200",
-                fatal=False)
-    print("availability readback", st, d.get("data", {}).get("attributes"))
+    d = {"included": []}
+    for path in (f"/v2/appAvailabilities/{app_id}?include=territoryAvailabilities"
+                 "&limit[territoryAvailabilities]=200",
+                 f"/v1/apps/{app_id}/appAvailabilityV2?include=territoryAvailabilities",
+                 f"/v2/appAvailabilities/{app_id}/territoryAvailabilities?limit=200"):
+        st, dd = req("GET", path, fatal=False)
+        print("availability probe", path.split("?")[0], st,
+              "included", len(dd.get("included", [])), "data",
+              len(dd.get("data", [])) if isinstance(dd.get("data"), list) else dd.get("data", {}).get("attributes"))
+        if st == 200:
+            d = dd
+            if isinstance(dd.get("data"), list):
+                d = {"included": dd["data"]}
+            if d.get("included"):
+                break
     for inc in d.get("included", []):
         terr = inc.get("relationships", {}).get("territory", {}).get("data", {})
-        if terr.get("id") == "CHN" and inc["attributes"].get("available"):
+        if (terr.get("id") == "CHN" or "CHN" in inc["id"]) and inc["attributes"].get("available"):
             for ver in ("v2", "v1"):
                 st2, _ = req("PATCH", f"/{ver}/territoryAvailabilities/{inc['id']}",
                     {"data": {"type": "territoryAvailabilities", "id": inc["id"],
