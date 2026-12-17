@@ -70,7 +70,7 @@ def main():
     cat_ids = [c["id"] for c in cats.get("data", [])]
     print("categories sample", [c for c in cat_ids if "GAME" in c or "ARCADE" in c])
     sub = m["primary_category"].split(">")[-1].strip().upper()  # ARCADE
-    sub_id = next((c for c in cat_ids if c.endswith(sub)), None)
+    sub_id = next((c for c in cat_ids if c.endswith(sub)), None) or ("GAMES_CASUAL" if "GAMES_CASUAL" in cat_ids else None)
     rel = {"primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}}}
     if sub_id:
         rel["primarySubcategoryOne"] = {"data": {"type": "appCategories", "id": sub_id}}
@@ -88,13 +88,19 @@ def main():
     _, d = req("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration", fatal=False)
     if d.get("data"):
         ard = d["data"]["id"]
-        none_fields = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
-            "horrorOrFearThemes", "matureOrSuggestiveThemes", "medicalOrTreatmentInformation",
-            "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity",
-            "violenceCartoonOrFantasy", "violenceRealistic",
-            "violenceRealisticProlongedGraphicOrSadistic"]
-        attrs = {f: "NONE" for f in none_fields}
-        attrs.update({"gambling": False, "lootBox": False, "unrestrictedWebAccess": False})
+        cur = d["data"].get("attributes", {})
+        print("ageRating current", json.dumps(cur))
+        bool_fields = {"gambling", "lootBox", "unrestrictedWebAccess", "socialMedia",
+            "socialMediaAgeRestricted", "userGeneratedContent", "messagingAndChat",
+            "healthOrWellnessTopics", "parentalControls", "advertising"}
+        skip = {"ageRatingOverride", "kidsAgeBand", "ageRatingOverrideV2"}
+        attrs = {}
+        for k, v in cur.items():
+            if k in skip: continue
+            attrs[k] = False if (k in bool_fields or isinstance(v, bool)) else "NONE"
+        for k in bool_fields:
+            attrs.setdefault(k, False)
+        print("ageRating patch", json.dumps(attrs))
         req("PATCH", f"/v1/ageRatingDeclarations/{ard}",
             {"data": {"type": "ageRatingDeclarations", "id": ard, "attributes": attrs}},
             fatal=False)
@@ -174,7 +180,7 @@ def main():
     st, d = req("GET", f"/v1/apps/{app_id}/appAvailabilityV2", fatal=False)
     if st == 200 and d.get("data"):
         print("availability exists", d["data"]["attributes"])
-        req("PATCH", f"/v1/appAvailabilities/{d['data']['id']}",
+        req("PATCH", f"/v2/appAvailabilities/{d['data']['id']}",
             {"data": {"type": "appAvailabilities", "id": d["data"]["id"],
                       "attributes": {"availableInNewTerritories": True}}}, fatal=False)
     else:
@@ -184,7 +190,7 @@ def main():
                      "attributes": {"available": True},
                      "relationships": {"territory": {"data": {"type": "territories", "id": t}}}}
                     for i, t in enumerate(tids)]
-        req("POST", "/v1/appAvailabilities", {"data": {"type": "appAvailabilities",
+        req("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities",
             "attributes": {"availableInNewTerritories": True},
             "relationships": {"app": {"data": {"type": "apps", "id": app_id}},
                 "territoryAvailabilities": {"data": [
@@ -192,13 +198,17 @@ def main():
             "included": included}, fatal=False)
 
     # --- app privacy: data not collected ---
-    st, d = req("GET", f"/v1/apps/{app_id}/appDataUsages?limit=50", fatal=False)
-    print("appDataUsages", st, json.dumps(d)[:1000])
-    if st == 200 and not d.get("data"):
-        req("POST", "/v1/appDataUsages", {"data": {"type": "appDataUsages",
-            "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}}, fatal=False)
-        st, d = req("GET", f"/v1/apps/{app_id}/appDataUsages?limit=50", fatal=False)
-        print("appDataUsages after create", st, json.dumps(d)[:1000])
+    for path in (f"/v1/apps/{app_id}/dataUsages?limit=50",
+                 f"/v1/apps/{app_id}/appDataUsages?limit=50",
+                 f"/v1/appDataUsages?filter[app]={app_id}&limit=50"):
+        st, d = req("GET", path, fatal=False)
+        print("privacy probe", path, st, json.dumps(d)[:800])
+        if st == 200:
+            if not d.get("data"):
+                req("POST", "/v1/appDataUsages", {"data": {"type": "appDataUsages",
+                    "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}},
+                    fatal=False)
+            break
 
     # --- build: wait VALID, export compliance, attach ---
     build_id = None
@@ -219,16 +229,41 @@ def main():
         {"data": {"type": "builds", "id": build_id}}, fatal=False)
 
     # --- review detail ---
+    contact = {}
     st, d = req("GET", f"/v1/appStoreVersions/{ver_id}/appStoreReviewDetail", fatal=False)
-    if st == 200 and d.get("data"):
-        rd = d["data"]
+    rd = d.get("data") if st == 200 else None
+    if rd:
         print("review detail existing", json.dumps(rd["attributes"])[:800])
+        contact = {k: v for k, v in rd["attributes"].items()
+                   if k.startswith("contact") and v}
+    if len(contact) < 4:
+        # borrow account-holder contact from another app's review detail (same account)
+        _, apps = req("GET", "/v1/apps?limit=50", fatal=False)
+        for other in apps.get("data", []):
+            if other["id"] == app_id or len(contact) >= 4: continue
+            _, vs = req("GET", f"/v1/apps/{other['id']}/appStoreVersions?limit=3", fatal=False)
+            for v in vs.get("data", []):
+                st2, rd2 = req("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail",
+                               fatal=False)
+                if st2 == 200 and rd2.get("data"):
+                    c = {k: val for k, val in rd2["data"]["attributes"].items()
+                         if k.startswith("contact") and val}
+                    if len(c) >= 4:
+                        contact = c
+                        print("borrowed contact from app", other["id"],
+                              {k: ("***" if "Email" in k or "Phone" in k else v)
+                               for k, v in c.items()})
+                        break
+            if len(contact) >= 4: break
+    print("contact fields present", sorted(contact.keys()))
+    rd_attrs = {"notes": REVIEW_NOTES, "demoAccountRequired": False, **contact}
+    if rd:
         req("PATCH", f"/v1/appStoreReviewDetails/{rd['id']}",
             {"data": {"type": "appStoreReviewDetails", "id": rd["id"],
-                      "attributes": {"notes": REVIEW_NOTES}}}, fatal=False)
+                      "attributes": rd_attrs}}, fatal=False)
     else:
         req("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails",
-            "attributes": {"notes": REVIEW_NOTES},
+            "attributes": rd_attrs,
             "relationships": {"appStoreVersion": {
                 "data": {"type": "appStoreVersions", "id": ver_id}}}}}, fatal=False)
 
