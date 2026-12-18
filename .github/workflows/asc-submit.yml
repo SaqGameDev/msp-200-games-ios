@@ -7,6 +7,10 @@ on:
         description: "Game slug"
         type: string
         default: "neonbrickbreaker"
+      submit:
+        description: "true = submit for review, false = prep only"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -24,6 +28,7 @@ jobs:
       - name: Submit ${{ inputs.slug }} via ASC API
         env:
           SLUG: ${{ inputs.slug }}
+          SUBMIT: ${{ inputs.submit }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}

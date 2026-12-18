@@ -7,6 +7,7 @@ import base64, csv, glob, hashlib, json, os, sys, time
 import jwt, requests
 
 SLUG = os.environ.get("SLUG", "neonbrickbreaker")
+SUBMIT = os.environ.get("SUBMIT", "true").lower() not in ("false","0","no")
 KEY_ID = os.environ["ASC_KEY_ID"]; ISSUER = os.environ["ASC_ISSUER_ID"]
 P8 = base64.b64decode(os.environ["ASC_KEY_P8_BASE64"]).decode()
 BASE = "https://api.appstoreconnect.apple.com"
@@ -131,9 +132,10 @@ def main():
     # --- screenshots ---
     shots = []
     for name in ("menu.png", "play.png"):
-        hits = glob.glob(f"screenshots-pilot/**/{SLUG}/{name}", recursive=True)
+        hits = glob.glob(f"screenshots/{SLUG}/{name}") or glob.glob(f"screenshots-pilot/**/{SLUG}/{name}", recursive=True)
         if hits: shots.append(hits[0])
     print("screenshots", shots)
+    if len(shots) < 2: raise SystemExit("Missing menu/play screenshots for "+SLUG)
     _, d = req("GET", f"/v1/appStoreVersionLocalizations/{vloc_id}/appScreenshotSets")
     existing = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in d["data"]}
     print("existing screenshot sets", existing)
@@ -292,6 +294,12 @@ def main():
             "relationships": {"appStoreVersion": {
                 "data": {"type": "appStoreVersions", "id": ver_id}}}}}, fatal=False)
 
+    if not SUBMIT:
+        _, d = req("GET", f"/v1/appStoreVersions/{ver_id}", fatal=False)
+        print("PREP ONLY - not submitting. FINAL version state",
+              d.get("data", {}).get("attributes"), "build_id", build_id)
+        print("PREP READY", SLUG)
+        return
     # --- submit ---
     _, d = req("GET", f"/v1/apps/{app_id}/reviewSubmissions?filter[platform]=IOS&limit=10",
                fatal=False)
