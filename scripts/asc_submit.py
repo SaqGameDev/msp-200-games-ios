@@ -57,8 +57,7 @@ def main():
                                               "PENDING_DEVELOPER_RELEASE", "READY_FOR_SALE"):
         print("ALREADY SUBMITTED state", ver["attributes"]["appStoreState"]); return
     req("PATCH", f"/v1/appStoreVersions/{ver_id}", {"data": {"type": "appStoreVersions",
-        "id": ver_id, "attributes": {"copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}}},
-        fatal=False)
+        "id": ver_id, "attributes": {"copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}}})
 
     # --- appInfo: categories, localizations, age rating ---
     _, d = req("GET", f"/v1/apps/{app_id}/appInfos")
@@ -116,7 +115,18 @@ def main():
         {"data": {"type": "appStoreVersionLocalizations", "id": vloc_id, "attributes": {
             "description": desc, "keywords": m["keywords"],
             "promotionalText": m["promotional_text"], "supportUrl": m["support_url"],
-            "marketingUrl": None}}}, fatal=False)
+            "marketingUrl": None}}})
+    # verify consistency read-back (UI had wrong support/marketing/copyright)
+    _, d = req("GET", f"/v1/appStoreVersionLocalizations/{vloc_id}")
+    la = d["data"]["attributes"]
+    print("verify localization supportUrl", la.get("supportUrl"),
+          "marketingUrl", la.get("marketingUrl"))
+    if la.get("supportUrl") != m["support_url"] or la.get("marketingUrl"):
+        raise SystemExit("Localization URL mismatch after PATCH")
+    _, d = req("GET", f"/v1/appStoreVersions/{ver_id}")
+    print("verify copyright", d["data"]["attributes"].get("copyright"))
+    if d["data"]["attributes"].get("copyright") != COPYRIGHT:
+        raise SystemExit("Copyright mismatch after PATCH")
 
     # --- screenshots ---
     shots = []
